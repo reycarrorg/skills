@@ -71,6 +71,9 @@ def validate(root):
             errors.append("{}: catalog path must match folder name".format(name))
             continue
         skill_path = root / "skills" / name / "SKILL.md"
+        for legal_file in ("LICENSE.md", "NOTICE"):
+            if not (skill_path.parent / legal_file).is_file():
+                errors.append("{}: missing standalone {}".format(name, legal_file))
         try:
             metadata = frontmatter(skill_path.read_text(encoding="utf-8"))
             if metadata.get("name") != name:

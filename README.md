@@ -17,7 +17,7 @@ These are the custom workflows included in this edition. OpenAI's bundled skills
 
 ## Read or use one skill
 
-Start with its `SKILL.md`. Follow links to supporting references only when that part of the workflow applies. All four skills have a name and description in YAML frontmatter; optional `agents/openai.yaml` files provide Codex display information.
+Start with its `SKILL.md`. Follow links to supporting references only when that part of the workflow applies. All four skills have a name and description in YAML frontmatter; optional `agents/openai.yaml` files provide Codex display information. Each folder carries its own license and required notice so it can be transferred independently.
 
 For an agent that supports skill folders, install only the folders you want. For other assistants, the same Markdown can serve as a reviewed workflow reference. Compatibility varies by product and version; see the [official skill documentation](https://learn.chatgpt.com/docs/build-skills).
 

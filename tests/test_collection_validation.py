@@ -16,6 +16,8 @@ class CollectionValidationTests(unittest.TestCase):
         skill = root / "skills" / "example"
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text("---\nname: example\ndescription: Review an example.\nlicense: PolyForm-Noncommercial-1.0.0\n---\nExample instructions.\n", encoding="utf-8")
+        (skill / "LICENSE.md").write_text("Synthetic license fixture.\n", encoding="utf-8")
+        (skill / "NOTICE").write_text("Synthetic notice fixture.\n", encoding="utf-8")
         (root / "catalog.json").write_text(json.dumps({"license": "PolyForm-Noncommercial-1.0.0", "skills": [{"name": "example", "path": "skills/example"}]}), encoding="utf-8")
         for name in ("README.md", "LICENSE.md", "NOTICE", "SECURITY.md", "docs/INSTALL.md", "docs/PROVENANCE.md"):
             path = root / name
