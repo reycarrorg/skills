@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tryout Operations"
+  short_description: "Reconcile applicants, sessions, and fair tryout rosters"
+  default_prompt: "Use $tryout-operations to reconcile the current applicant evidence, prepare fair session rosters, and separate confirmed places, conditional places, and draft-only communications."

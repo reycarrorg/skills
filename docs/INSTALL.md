@@ -60,4 +60,4 @@ Linked installations now read the updated clone; copied installations need a del
 
 ## Other agent environments
 
-The four `SKILL.md` entrypoints use the open folder-based skill format. Use your product's documented import location and invocation syntax. Codex metadata is optional for other hosts. Workflows requiring repository APIs, browser access, or local files remain limited by the host's actual tools and the user's authorization.
+The `SKILL.md` entrypoints use the open folder-based skill format. Use your product's documented import location and invocation syntax. Codex metadata is optional for other hosts. Workflows requiring repository APIs, browser access, or local files remain limited by the host's actual tools and the user's authorization.

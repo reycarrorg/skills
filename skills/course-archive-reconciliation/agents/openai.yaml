@@ -1,0 +1,4 @@
+interface:
+  display_name: "Course Archive Reconciliation"
+  short_description: "Reconcile course materials without losing provenance"
+  default_prompt: "Use $course-archive-reconciliation to compare the requested course materials with the existing archive, preserve originals and source identity, and report verified additions and remaining gaps."

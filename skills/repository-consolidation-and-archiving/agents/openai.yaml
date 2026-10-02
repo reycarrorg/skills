@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repository Consolidation and Archiving"
+  short_description: "Consolidate repositories with verified recovery gates"
+  default_prompt: "Use $repository-consolidation-and-archiving to inventory the exact sources, verify recoverable backups, consolidate only approved content, and stop before any unapproved archive or deletion."

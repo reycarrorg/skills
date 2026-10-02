@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub–Linear Onboarding"
+  short_description: "Map canonical GitHub projects to Linear planning"
+  default_prompt: "Use $github-linear-onboarding to resolve this project's canonical GitHub and Linear identities, reuse existing records, and verify the mapping without assuming native integration or continuous synchronization."

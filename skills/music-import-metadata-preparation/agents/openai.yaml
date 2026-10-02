@@ -1,0 +1,4 @@
+interface:
+  display_name: "Music Import Metadata Preparation"
+  short_description: "Prepare import-ready music metadata without data loss"
+  default_prompt: "Use $music-import-metadata-preparation to reconcile the source metadata, prepare accurate import-ready tags and filenames, preserve the original media, and report unsupported or conflicting fields."

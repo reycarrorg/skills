@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Public-Release Preparation"
+  short_description: "Prepare a safe, attributed GitHub release candidate"
+  default_prompt: "Use $github-public-release-preparation to review the exact public-release candidate, preserve attribution, identify privacy and license blockers, and prepare a clear release decision without publishing unless authorized."

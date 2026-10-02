@@ -1,0 +1,4 @@
+interface:
+  display_name: "Student Opportunities Refresh"
+  short_description: "Refresh verified student opportunities and deadlines"
+  default_prompt: "Use $student-opportunities-refresh to refresh the existing shortlist with current, source-backed opportunities, prioritize genuine fit, and leave applications and outreach for approval."

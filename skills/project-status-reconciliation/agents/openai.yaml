@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Status Reconciliation"
+  short_description: "Reconcile project claims against current evidence"
+  default_prompt: "Use $project-status-reconciliation to verify this project's current state, distinguish completed evidence from plans and stale claims, and report the next required action without resuming paused work."

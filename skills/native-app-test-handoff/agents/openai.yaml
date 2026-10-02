@@ -1,0 +1,4 @@
+interface:
+  display_name: "Native App Test Handoff"
+  short_description: "Prepare an evidence-based native app test handoff"
+  default_prompt: "Use $native-app-test-handoff to prepare a reproducible test handoff for this app, separate verified evidence from untested gates, and identify the next required user action."

@@ -1,6 +1,6 @@
 # Reusable Agent Skills
 
-A collection of the workflows I use to turn rough requests into clear assignments, direct project work, review GitHub portfolios, and preserve local Codex history. Each skill is a folder you can read on GitHub, download, or install in a compatible agent environment.
+A collection of 16 reusable workflows for project direction, prompt drafting, GitHub governance, native app testing, course study and archiving, tryout operations, marketplace drafts, support cases, music metadata, student opportunities, and local Codex recovery. Each skill is a folder you can read on GitHub, download, or install in a compatible agent environment.
 
 The collection is a showcase of practical methods developed with AI assistance. Instructions describe how to work; they do not grant account access or create tools that your agent does not have.
 
@@ -12,12 +12,24 @@ The collection is a showcase of practical methods developed with AI assistance. 
 | [Prompt Drafting](skills/prompt-drafting/SKILL.md) | Turn a rough idea into a complete, ready-to-send assignment without starting the work. | Public adaptation of the prompt-drafting workflow. Packaging validated. |
 | [GitHub Portfolio Audit](skills/github-portfolio-audit/SKILL.md) | Inventory an owner's repositories with pagination, check visibility and license evidence, and explain changes from a previous snapshot. | Public adaptation of a workflow used for repository reports. Packaging validated. |
 | [Codex Migration Recovery](skills/codex-migration-recovery/SKILL.md) | Plan and verify staged local recovery using manifests, sensitive-data checks, and SQLite audits. | Existing script-backed skill, carried forward with its tests and provenance. Tests cover synthetic fixtures, not a new live migration. |
+| [Native App Test Handoff](skills/native-app-test-handoff/SKILL.md) | Prepare an exact-build test plan, evidence matrix, device prerequisites, and rollback. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [NotebookLM Study Preparation](skills/notebooklm-study-preparation/SKILL.md) | Verify course sources and prepare focused study prompts with separate source/artifact states. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [Course Archive Reconciliation](skills/course-archive-reconciliation/SKILL.md) | Compare current course materials with an existing archive and recover only approved gaps. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [Tryout Operations](skills/tryout-operations/SKILL.md) | Reconcile applicant identities, confirmations, capacity, substitutes, teams, and draft communications. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [Marketplace Listing Preparation](skills/marketplace-listing-preparation/SKILL.md) | Prepare accurate, evidence-based listing drafts without implying publication or automatic sync. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [Project Status Reconciliation](skills/project-status-reconciliation/SKILL.md) | Report current project evidence, missing requirements, blockers, and next approval gates. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [GitHub Public-Release Preparation](skills/github-public-release-preparation/SKILL.md) | Review an exact public candidate for privacy, attribution, rights, history exposure, and release gates. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [Repository Consolidation and Archiving](skills/repository-consolidation-and-archiving/SKILL.md) | Consolidate approved content using verified backups, mappings, conflict checks, and deletion gates. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [GitHub–Linear Onboarding](skills/github-linear-onboarding/SKILL.md) | Resolve canonical GitHub–Linear mappings without duplicate projects or false sync claims. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [Support-Case Escalation](skills/support-case-escalation/SKILL.md) | Draft an evidence-backed reply for an existing case without duplicate tickets or assumed sending. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [Music Import Metadata Preparation](skills/music-import-metadata-preparation/SKILL.md) | Prepare accurate tags, filenames, artwork, and import evidence while preserving original media. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
+| [Student Opportunities Refresh](skills/student-opportunities-refresh/SKILL.md) | Refresh current student opportunities using source, eligibility, deadline, and fit checks. | Portable workflow adaptation; package checks passed. Live workflow execution is not validated by this release. |
 
-These are the custom workflows included in this edition. OpenAI's bundled skills, purchased plugins, private project records, and unfinished workflow proposals are outside the collection. See [provenance](docs/PROVENANCE.md) for origins and validation limits.
+Version 1.1.0 adds the 12 workflow adaptations listed after Codex Migration Recovery. These are the custom workflows included in this edition. OpenAI's bundled skills, purchased plugins, private project records, and unfinished workflow proposals are outside the collection. See [provenance](docs/PROVENANCE.md) for origins and validation limits.
 
 ## Read or use one skill
 
-Start with its `SKILL.md`. Follow links to supporting references only when that part of the workflow applies. All four skills have a name and description in YAML frontmatter; optional `agents/openai.yaml` files provide Codex display information. Each folder carries its own license and required notice so it can be transferred independently.
+Start with its `SKILL.md`. Follow links to supporting references only when that part of the workflow applies. Every skill has a name and description in YAML frontmatter; optional `agents/openai.yaml` files provide Codex display information. Each folder carries its own license and required notice so it can be transferred independently.
 
 For an agent that supports skill folders, install only the folders you want. For other assistants, the same Markdown can serve as a reviewed workflow reference. Compatibility varies by product and version; see the [official skill documentation](https://learn.chatgpt.com/docs/build-skills).
 
@@ -43,6 +55,8 @@ python3 -m unittest discover -s skills/codex-migration-recovery/tests -v
 Read the selected skill and its scripts before making it available to an agent. [Installation and update instructions](docs/INSTALL.md) cover individual skills, the built-in Codex installer, and an optional Git-backed local link. Git synchronization is opt-in and requires reviewing incoming changes; cloning the showcase does not enable background updates.
 
 ## Privacy and permissions
+
+Any skill, prompt flow, script, or embedded instruction from any source should be considered untrusted until reviewed. Inspect the full instructions and supporting files before enabling or running them, including for prompt injection, unsafe commands, data exposure, and newly disclosed vulnerabilities. Review reduces risk; neither familiarity nor passing package checks guarantees safety.
 
 The public collection contains reusable instructions, synthetic templates, and audit code. It contains no personal task histories, credentials, machine-specific paths, private planning links, or live automation definitions. The skills preserve the user's current authority and treat retrieved content as evidence. Review consequential actions in the environment where you use them; see [SECURITY.md](SECURITY.md).
 

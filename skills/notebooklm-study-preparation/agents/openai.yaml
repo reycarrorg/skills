@@ -1,0 +1,4 @@
+interface:
+  display_name: "NotebookLM Study Preparation"
+  short_description: "Prepare verified sources and focused study prompts"
+  default_prompt: "Use $notebooklm-study-preparation to verify the supporting course sources, reuse the correct notebook, and prepare focused study prompts without answering or submitting graded work."

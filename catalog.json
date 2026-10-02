@@ -1,12 +1,104 @@
 {
   "schema_version": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "prepared_on": "2026-10-02",
   "license": "PolyForm-Noncommercial-1.0.0",
   "skills": [
-    {"name": "task-director", "path": "skills/task-director", "type": "instructions", "origin": "public adaptation of an adopted workflow"},
-    {"name": "prompt-drafting", "path": "skills/prompt-drafting", "type": "instructions", "origin": "public adaptation of an existing drafting workflow"},
-    {"name": "github-portfolio-audit", "path": "skills/github-portfolio-audit", "type": "instructions", "origin": "public adaptation of an existing reporting workflow"},
-    {"name": "codex-migration-recovery", "path": "skills/codex-migration-recovery", "type": "instructions-and-audit-script", "origin": "existing tested skill package"}
+    {
+      "name": "task-director",
+      "path": "skills/task-director",
+      "type": "instructions",
+      "origin": "public adaptation of an adopted workflow"
+    },
+    {
+      "name": "prompt-drafting",
+      "path": "skills/prompt-drafting",
+      "type": "instructions",
+      "origin": "public adaptation of an existing drafting workflow"
+    },
+    {
+      "name": "github-portfolio-audit",
+      "path": "skills/github-portfolio-audit",
+      "type": "instructions",
+      "origin": "public adaptation of an existing reporting workflow"
+    },
+    {
+      "name": "codex-migration-recovery",
+      "path": "skills/codex-migration-recovery",
+      "type": "instructions-and-audit-script",
+      "origin": "existing tested skill package"
+    },
+    {
+      "name": "native-app-test-handoff",
+      "path": "skills/native-app-test-handoff",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "notebooklm-study-preparation",
+      "path": "skills/notebooklm-study-preparation",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "course-archive-reconciliation",
+      "path": "skills/course-archive-reconciliation",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "tryout-operations",
+      "path": "skills/tryout-operations",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "marketplace-listing-preparation",
+      "path": "skills/marketplace-listing-preparation",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "project-status-reconciliation",
+      "path": "skills/project-status-reconciliation",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "github-public-release-preparation",
+      "path": "skills/github-public-release-preparation",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "repository-consolidation-and-archiving",
+      "path": "skills/repository-consolidation-and-archiving",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "github-linear-onboarding",
+      "path": "skills/github-linear-onboarding",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "support-case-escalation",
+      "path": "skills/support-case-escalation",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "music-import-metadata-preparation",
+      "path": "skills/music-import-metadata-preparation",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    },
+    {
+      "name": "student-opportunities-refresh",
+      "path": "skills/student-opportunities-refresh",
+      "type": "instructions",
+      "origin": "public adaptation of an established workflow"
+    }
   ]
 }

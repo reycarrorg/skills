@@ -1,0 +1,4 @@
+interface:
+  display_name: "Marketplace Listing Preparation"
+  short_description: "Prepare accurate marketplace drafts for review"
+  default_prompt: "Use $marketplace-listing-preparation to verify this item's identity and condition, prepare an accurate listing draft, and flag price, shipping, or publishing decisions for approval."
