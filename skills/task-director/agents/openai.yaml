@@ -1,0 +1,4 @@
+interface:
+  display_name: "Task Director"
+  short_description: "Scope work, coordinate owners, and verify outcomes"
+  default_prompt: "Use $task-director to scope this request, preserve its owner, and complete the authorized work with clear evidence."

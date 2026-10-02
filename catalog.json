@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "version": "1.0.0",
+  "prepared_on": "2026-10-02",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "skills": [
+    {"name": "task-director", "path": "skills/task-director", "type": "instructions", "origin": "public adaptation of an adopted workflow"},
+    {"name": "prompt-drafting", "path": "skills/prompt-drafting", "type": "instructions", "origin": "public adaptation of an existing drafting workflow"},
+    {"name": "github-portfolio-audit", "path": "skills/github-portfolio-audit", "type": "instructions", "origin": "public adaptation of an existing reporting workflow"},
+    {"name": "codex-migration-recovery", "path": "skills/codex-migration-recovery", "type": "instructions-and-audit-script", "origin": "existing tested skill package"}
+  ]
+}

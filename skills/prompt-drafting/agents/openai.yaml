@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prompt Drafting"
+  short_description: "Expand rough ideas into usable task assignments"
+  default_prompt: "Use $prompt-drafting to turn this rough idea into a complete prompt I can send to the existing project task."

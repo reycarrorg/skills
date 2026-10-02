@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Portfolio Audit"
+  short_description: "Audit repo visibility, licenses, and inventory"
+  default_prompt: "Use $github-portfolio-audit to list every repository owned by the specified account and report current visibility and license evidence."
