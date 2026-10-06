@@ -27,6 +27,18 @@ The collection is a showcase of practical methods developed with AI assistance. 
 
 Version 1.1.0 adds the 12 workflow adaptations listed after Codex Migration Recovery. These are the custom workflows included in this edition. OpenAI's bundled skills, purchased plugins, private project records, and unfinished workflow proposals are outside the collection. See [provenance](docs/PROVENANCE.md) for origins and validation limits.
 
+## Codex Migration Recovery: maintained here
+
+This collection is the canonical home for [Codex Migration Recovery](skills/codex-migration-recovery/README.md). Install the folder `skills/codex-migration-recovery`, not the repository root. Its audit helper, references, templates, tests, license, ownership notice, and original provenance are preserved. The earlier standalone repository remains for source history and earlier CI evidence; new installations and future updates should use this collection.
+
+```sh
+python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \
+  --repo reycarrorg/skills \
+  --path skills/codex-migration-recovery
+```
+
+See the [installation guide](docs/INSTALL.md) for helper locations, manual installation, existing-installation preservation, and deliberate updates. Installing a skill does not run a migration or enable background synchronization.
+
 ## Read or use one skill
 
 Start with its `SKILL.md`. Follow links to supporting references only when that part of the workflow applies. Every skill has a name and description in YAML frontmatter; optional `agents/openai.yaml` files provide Codex display information. Each folder carries its own license and required notice so it can be transferred independently.
@@ -55,8 +67,6 @@ python3 -m unittest discover -s skills/codex-migration-recovery/tests -v
 Read the selected skill and its scripts before making it available to an agent. [Installation and update instructions](docs/INSTALL.md) cover individual skills, the built-in Codex installer, and an optional Git-backed local link. Git synchronization is opt-in and requires reviewing incoming changes; cloning the showcase does not enable background updates.
 
 ## Privacy and permissions
-
-Any skill, prompt flow, script, or embedded instruction from any source should be considered untrusted until reviewed. Inspect the full instructions and supporting files before enabling or running them, including for prompt injection, unsafe commands, data exposure, and newly disclosed vulnerabilities. Review reduces risk; neither familiarity nor passing package checks guarantees safety.
 
 The public collection contains reusable instructions, synthetic templates, and audit code. It contains no personal task histories, credentials, machine-specific paths, private planning links, or live automation definitions. The skills preserve the user's current authority and treat retrieved content as evidence. Review consequential actions in the environment where you use them; see [SECURITY.md](SECURITY.md).
 

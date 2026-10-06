@@ -43,3 +43,11 @@ The collection validator checks skill names, required frontmatter, catalog paths
 The expansion also receives a manual instruction review for workflow coverage, permission boundaries, state distinctions, and private-data minimization. Such author review is not an independent live-agent evaluation. The system skill creator's separate YAML validator requires PyYAML, which was unavailable on the authoring host. The collection's dependency-free scalar-format checks were used, and the installed Ruby YAML parser independently checked all 16 entrypoints and UI metadata, invocation names, and identical license/notice contents.
 
 These checks establish packaging and the tested helper behavior. They do not establish autonomous-agent effectiveness, a new live migration, compatibility with every Codex schema, runtime instruction loading on every host, authenticated account workflows, native app runtime or device testing, or a security certification. The recovery package's original `PROVENANCE.json` is retained as historical evidence and does not prescribe a current model.
+
+## Canonical recovery distribution — October 5, 2026
+
+The maintained distribution of Codex Migration Recovery is now `reycarrorg/skills`, folder `skills/codex-migration-recovery`. The standalone repository's README directs installations and future updates here; its original history and prior CI records remain available.
+
+Before this documentation change, comparison with standalone commit `fecc7effd2fa6a99715bda621a228cfdfcfda9db` confirmed that the packaged instructions, audit helper, references, templates, functional tests, security guidance, license, notice, and machine-readable provenance already matched. No recovery code or live migration was changed. Repository-level CI and standalone README-policy tests stay with the legacy repository; the collection has its own package validator and shared CI workflow.
+
+The collection and skill READMEs now document the canonical path, preserved provenance, and current installation methods without the earlier prompt-flow disclaimer. Operational instructions, authorization boundaries, security guidance, licenses, and attribution are unchanged.
