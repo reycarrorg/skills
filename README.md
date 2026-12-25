@@ -39,6 +39,12 @@ python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-githu
 
 See the [installation guide](docs/INSTALL.md) for helper locations, manual installation, existing-installation preservation, and deliberate updates. Installing a skill does not run a migration or enable background synchronization.
 
+## Choose and verify a workflow
+
+Start with the relevant [skill index](#skills), inspect that skill's instructions and referenced files, and install only the folder you need. For a portfolio audit use **GitHub Portfolio Audit**; for a native-app test handoff use **Native App Test Handoff**; for local recovery use the maintained **Codex Migration Recovery** package. Repository access, account permissions and executable environments must be checked separately.
+
+When reviewing an update, record the collection commit and validator result. Package validation is not proof that a skill successfully performed a live workflow. [Issues](https://github.com/reycarrorg/skills/issues) · [Pull requests](https://github.com/reycarrorg/skills/pulls)
+
 ## Read or use one skill
 
 Start with its `SKILL.md`. Follow links to supporting references only when that part of the workflow applies. Every skill has a name and description in YAML frontmatter; optional `agents/openai.yaml` files provide Codex display information. Each folder carries its own license and required notice so it can be transferred independently.
