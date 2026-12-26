@@ -389,17 +389,25 @@ def sqlite_report(path):
         raise AuditError("SQLite check failed for {}: {}".format(path, exc))
     after = {str(item): item.exists() for item in sidecars}
     created_sidecars = [item for item in after if after[item] and not before[item]]
-    wal_present = Path(str(path) + "-wal").exists()
+    # An immutable connection reads only the main database. A WAL seen at
+    # either boundary means this check cannot certify a complete snapshot.
+    wal = str(path) + "-wal"
+    wal_present = before[wal] or after[wal]
     return {
         "created_sidecars": created_sidecars,
         "foreign_key_violations": foreign_key_violations,
-        "ok": quick_check == ["ok"] and foreign_key_violations == 0 and not created_sidecars,
+        "ok": (
+            quick_check == ["ok"]
+            and foreign_key_violations == 0
+            and not created_sidecars
+            and not wal_present
+        ),
         "path": str(path),
         "quick_check": quick_check,
         "table_count": table_count,
         "wal_present": wal_present,
         "warning": (
-            "A WAL sidecar exists; verify a consistent disposable backup to include WAL data."
+            "WAL detected. Verify a consistent disposable backup containing the committed WAL data."
             if wal_present
             else None
         ),

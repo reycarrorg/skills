@@ -214,6 +214,57 @@ class RecoveryAuditTests(unittest.TestCase):
             with self.assertRaises(AUDIT.AuditError):
                 AUDIT.verify_manifest(source, manifest)
 
+    def test_sqlite_uncheckpointed_wal_cannot_pass_as_a_complete_copy(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            database = Path(temporary) / "pending.sqlite"
+            connection = sqlite3.connect(str(database))
+            try:
+                mode = connection.execute("PRAGMA journal_mode=WAL").fetchone()[0]
+                self.assertEqual(mode, "wal")
+                connection.execute("PRAGMA wal_autocheckpoint=0")
+                connection.execute("CREATE TABLE pending (id INTEGER PRIMARY KEY)")
+                connection.commit()
+                wal = Path(str(database) + "-wal")
+                before = (database.read_bytes(), wal.read_bytes())
+                self.assertTrue(before[1])
+
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    status = AUDIT.main(["check-sqlite", str(database)])
+                report = json.loads(output.getvalue())
+                self.assertEqual(status, 1)
+                self.assertFalse(report["ok"])
+                result = report["databases"][0]
+                self.assertFalse(result["ok"])
+                self.assertTrue(result["wal_present"])
+                self.assertIn("WAL", result["warning"])
+                self.assertEqual(result["created_sidecars"], [])
+                self.assertEqual(before, (database.read_bytes(), wal.read_bytes()))
+            finally:
+                connection.close()
+
+            clean = AUDIT.sqlite_report(database)
+            self.assertTrue(clean["ok"])
+            self.assertEqual(clean["table_count"], 1)
+
+    def test_sqlite_wal_disappearing_during_check_still_blocks_success(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            database = Path(temporary) / "test.sqlite"
+            sqlite3.connect(str(database)).close()
+            wal = Path(str(database) + "-wal")
+            wal.touch()
+            connect = sqlite3.connect
+
+            def change_during_open(*args, **kwargs):
+                wal.unlink()
+                return connect(*args, **kwargs)
+
+            with mock.patch.object(AUDIT.sqlite3, "connect", side_effect=change_during_open):
+                result = AUDIT.sqlite_report(database)
+            self.assertFalse(result["ok"])
+            self.assertTrue(result["wal_present"])
+            self.assertIsNotNone(result["warning"])
+
     def test_sqlite_check_does_not_create_sidecars(self):
         with tempfile.TemporaryDirectory() as temporary:
             database = Path(temporary) / "state.sqlite"
