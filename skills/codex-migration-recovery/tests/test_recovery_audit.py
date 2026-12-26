@@ -1,9 +1,12 @@
+import contextlib
 import importlib.util
+import io
 import json
 import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +18,59 @@ SPEC.loader.exec_module(AUDIT)
 
 
 class RecoveryAuditTests(unittest.TestCase):
+    def test_failed_traversal_never_certifies_an_incomplete_tree(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            root = base / "source"
+            root.mkdir()
+            (root / "normal.txt").write_text("ok", encoding="utf-8")
+            output = base / "manifest.jsonl"
+            AUDIT.write_manifest(root, output, AUDIT.DEFAULT_EXCLUDES)
+            previous = output.read_bytes()
+            hidden = root / "unreadable"
+            hidden.mkdir()
+            scandir = AUDIT.os.scandir
+
+            def deny(path):
+                if Path(path) == hidden:
+                    raise PermissionError("do not disclose this path")
+                return scandir(path)
+
+            with mock.patch.object(AUDIT.os, "scandir", side_effect=deny):
+                for command in (
+                    ["scan-sensitive", str(root)],
+                    ["hash-tree", str(root), "--output", str(output)],
+                    ["verify-manifest", str(root), "--manifest", str(output)],
+                ):
+                    with self.subTest(command=command[0]):
+                        result = io.StringIO()
+                        with contextlib.redirect_stdout(result):
+                            status = AUDIT.main(command)
+                        self.assertEqual(status, 1)
+                        self.assertFalse(json.loads(result.getvalue())["ok"])
+                        self.assertNotIn("disclose", result.getvalue())
+                        self.assertEqual(previous, output.read_bytes())
+                self.assertEqual(AUDIT.sensitive_findings(root, ("unreadable",)), [])
+
+    def test_manifest_never_replaces_a_symlink_target(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            source = base / "source"
+            source.mkdir()
+            other = base / "unrelated.txt"
+            other.write_bytes(b"preserve")
+            for target in (other, base / "missing"):
+                link = base / ("link-" + target.name)
+                try:
+                    link.symlink_to(target)
+                except (NotImplementedError, OSError):
+                    self.skipTest("Creating symlinks unavailable")
+                with self.assertRaisesRegex(AUDIT.AuditError, "symlink"):
+                    AUDIT.write_manifest(source, link, AUDIT.DEFAULT_EXCLUDES)
+                self.assertTrue(link.is_symlink())
+            self.assertEqual(other.read_bytes(), b"preserve")
+            self.assertFalse((base / "missing").exists())
+
     def test_manifest_round_trip_and_change_detection(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)
