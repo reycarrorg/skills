@@ -104,7 +104,15 @@ def excluded(relative_path, patterns):
 def iter_entries(root, patterns):
     """Yield regular files and symlinks without following symlinked directories."""
     root = root.resolve()
-    for current, directories, filenames in os.walk(str(root), followlinks=False):
+
+    def fail_walk(error):
+        # The presence or absence of sensitive paths cannot be inferred from
+        # an incomplete traversal. Do not echo the unreadable path.
+        raise AuditError("directory traversal failed; audit incomplete") from error
+
+    for current, directories, filenames in os.walk(
+        str(root), followlinks=False, onerror=fail_walk
+    ):
         current_path = Path(current)
         directories.sort()
         filenames.sort()
@@ -210,7 +218,9 @@ def manifest_records(root, patterns):
 
 def write_manifest(root, output, patterns):
     root = root.resolve()
-    output = output.resolve()
+    if output.is_symlink():
+        raise AuditError("manifest output must not be a symlink")
+    output = output.parent.resolve() / output.name
     if not root.is_dir():
         raise AuditError("root is not a directory: {}".format(root))
     if inside(output, root):
