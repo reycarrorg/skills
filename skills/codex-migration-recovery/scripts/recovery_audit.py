@@ -278,7 +278,11 @@ def safe_manifest_relative(value):
 
 def load_manifest(path):
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        # Only LF delimits JSONL records. Unicode separators can occur in paths.
+        with path.open(encoding="utf-8", newline="\n") as handle:
+            lines = handle.readlines()
+    except UnicodeDecodeError:
+        raise AuditError("manifest is not valid UTF-8") from None
     except OSError as exc:
         raise AuditError("manifest could not be read: {}".format(exc))
     if not lines:
@@ -343,9 +347,8 @@ def verify_manifest(root, manifest):
             if os.readlink(str(path)) != record.get("target"):
                 mismatches.append({"path": relative, "reason": "symlink-target"})
             continue
-        try:
-            expected_size = int(record.get("size"))
-        except (TypeError, ValueError):
+        expected_size = record.get("size")
+        if type(expected_size) is not int or expected_size < 0:
             mismatches.append({"path": relative, "reason": "invalid-size"})
             continue
         if path.stat().st_size != expected_size:

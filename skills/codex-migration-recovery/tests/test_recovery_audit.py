@@ -93,6 +93,63 @@ class RecoveryAuditTests(unittest.TestCase):
             self.assertFalse(changed["ok"])
             self.assertEqual(changed["mismatches"][0]["path"], "alpha.txt")
 
+    def test_manifest_sizes_must_be_nonnegative_integers(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            source = base / "source"
+            source.mkdir()
+            (source / "one.bin").write_bytes(b"x")
+            manifest = base / "manifest.jsonl"
+            AUDIT.write_manifest(source, manifest, AUDIT.DEFAULT_EXCLUDES)
+            with manifest.open(encoding="utf-8") as handle:
+                header, row = handle
+            record = json.loads(row)
+            for size in (1.9, 1.0, "1", True, False, -1, None):
+                with self.subTest(size=size):
+                    record["size"] = size
+                    manifest.write_text(
+                        header + json.dumps(record) + "\n", encoding="utf-8"
+                    )
+                    report = AUDIT.verify_manifest(source, manifest)
+                    self.assertFalse(report["ok"])
+                    self.assertEqual(
+                        report["mismatches"],
+                        [{"path": "one.bin", "reason": "invalid-size"}],
+                    )
+
+    def test_unicode_line_separator_in_filename_round_trips(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            source = base / "source"
+            source.mkdir()
+            (source / "part\u2028two.txt").touch()
+            manifest = base / "manifest.jsonl"
+            AUDIT.write_manifest(source, manifest, AUDIT.DEFAULT_EXCLUDES)
+            data = manifest.read_bytes().replace(b"\r\n", b"\n")
+            for newline in (b"\n", b"\r\n"):
+                with self.subTest(newline=newline):
+                    manifest.write_bytes(data.replace(b"\n", newline))
+                    self.assertTrue(AUDIT.verify_manifest(source, manifest)["ok"])
+
+    def test_invalid_utf8_manifest_returns_private_json_error(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            base = Path(temporary)
+            source = base / "source"
+            source.mkdir()
+            manifest = base / "private-name.jsonl"
+            manifest.write_bytes(b"private-data\xff")
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                status = AUDIT.main(
+                    ["verify-manifest", str(source), "--manifest", str(manifest)]
+                )
+            self.assertEqual(status, 1)
+            self.assertEqual(err.getvalue(), "")
+            self.assertEqual(
+                json.loads(out.getvalue()),
+                {"ok": False, "error": "manifest is not valid UTF-8"},
+            )
+
     def test_manifest_must_be_outside_source(self):
         with tempfile.TemporaryDirectory() as temporary:
             source = Path(temporary) / "source"
