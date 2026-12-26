@@ -104,7 +104,15 @@ def excluded(relative_path, patterns):
 def iter_entries(root, patterns):
     """Yield regular files and symlinks without following symlinked directories."""
     root = root.resolve()
-    for current, directories, filenames in os.walk(str(root), followlinks=False):
+
+    def fail_walk(error):
+        # The presence or absence of sensitive paths cannot be inferred from
+        # an incomplete traversal. Do not echo the unreadable path.
+        raise AuditError("directory traversal failed; audit incomplete") from error
+
+    for current, directories, filenames in os.walk(
+        str(root), followlinks=False, onerror=fail_walk
+    ):
         current_path = Path(current)
         directories.sort()
         filenames.sort()
@@ -210,7 +218,9 @@ def manifest_records(root, patterns):
 
 def write_manifest(root, output, patterns):
     root = root.resolve()
-    output = output.resolve()
+    if output.is_symlink():
+        raise AuditError("manifest output must not be a symlink")
+    output = output.parent.resolve() / output.name
     if not root.is_dir():
         raise AuditError("root is not a directory: {}".format(root))
     if inside(output, root):
@@ -268,7 +278,11 @@ def safe_manifest_relative(value):
 
 def load_manifest(path):
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        # Only LF delimits JSONL records. Unicode separators can occur in paths.
+        with path.open(encoding="utf-8", newline="\n") as handle:
+            lines = handle.readlines()
+    except UnicodeDecodeError:
+        raise AuditError("manifest is not valid UTF-8") from None
     except OSError as exc:
         raise AuditError("manifest could not be read: {}".format(exc))
     if not lines:
@@ -333,9 +347,8 @@ def verify_manifest(root, manifest):
             if os.readlink(str(path)) != record.get("target"):
                 mismatches.append({"path": relative, "reason": "symlink-target"})
             continue
-        try:
-            expected_size = int(record.get("size"))
-        except (TypeError, ValueError):
+        expected_size = record.get("size")
+        if type(expected_size) is not int or expected_size < 0:
             mismatches.append({"path": relative, "reason": "invalid-size"})
             continue
         if path.stat().st_size != expected_size:
@@ -376,17 +389,25 @@ def sqlite_report(path):
         raise AuditError("SQLite check failed for {}: {}".format(path, exc))
     after = {str(item): item.exists() for item in sidecars}
     created_sidecars = [item for item in after if after[item] and not before[item]]
-    wal_present = Path(str(path) + "-wal").exists()
+    # An immutable connection reads only the main database. A WAL seen at
+    # either boundary means this check cannot certify a complete snapshot.
+    wal = str(path) + "-wal"
+    wal_present = before[wal] or after[wal]
     return {
         "created_sidecars": created_sidecars,
         "foreign_key_violations": foreign_key_violations,
-        "ok": quick_check == ["ok"] and foreign_key_violations == 0 and not created_sidecars,
+        "ok": (
+            quick_check == ["ok"]
+            and foreign_key_violations == 0
+            and not created_sidecars
+            and not wal_present
+        ),
         "path": str(path),
         "quick_check": quick_check,
         "table_count": table_count,
         "wal_present": wal_present,
         "warning": (
-            "A WAL sidecar exists; verify a consistent disposable backup to include WAL data."
+            "WAL detected. Verify a consistent disposable backup containing the committed WAL data."
             if wal_present
             else None
         ),
