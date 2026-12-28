@@ -61,6 +61,7 @@ git clone https://github.com/reycarrorg/skills.git reycarrorg-skills
 cd reycarrorg-skills
 git rev-parse HEAD
 python3 scripts/validate_collection.py
+python3 -m unittest discover -s tests -v
 python3 -m unittest discover -s skills/codex-migration-recovery/tests -v
 ```
 
