@@ -5,15 +5,18 @@ import argparse
 import fnmatch
 import hashlib
 import json
+import ntpath
 import os
 import re
 import sqlite3
+import stat
 import sys
 import tempfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 
 SCHEMA_VERSION = 1
+WINDOWS_SYMLINK_TAG = 0xA000000C  # IO_REPARSE_TAG_SYMLINK on any test host.
 DEFAULT_EXCLUDES = (
     ".git",
     ".git/**",
@@ -101,39 +104,110 @@ def excluded(relative_path, patterns):
     )
 
 
+def windows_attributes(path):
+    from ctypes import WinDLL, WinError, get_last_error, wintypes
+
+    attributes = WinDLL("kernel32", use_last_error=True).GetFileAttributesW
+    attributes.argtypes = (wintypes.LPCWSTR,)
+    attributes.restype = wintypes.DWORD
+    value = attributes(str(path))
+    if value == 0xFFFFFFFF:  # INVALID_FILE_ATTRIBUTES
+        raise WinError(get_last_error())
+    return value
+
+
+def check_windows_component(name):
+    # Do not probe a spelling Win32 may normalize to another object.
+    is_reserved = getattr(ntpath, "isreserved", None)
+    reserved = is_reserved(name) if is_reserved else PureWindowsPath(name).is_reserved()
+    if reserved or ":" in name or name.endswith((" ", ".")):
+        raise AuditError("unsupported Windows path component; audit incomplete")
+
+
+def check_windows_root(root):
+    if not root.is_absolute() or root.drive.startswith(("\\\\?\\", "\\\\.\\")):
+        raise AuditError("unsupported Windows source root; audit incomplete")
+    # Treat the drive/share as the anchor; check each component before the next.
+    prefix = type(root)(root.anchor)
+    for component in root.parts[1:]:
+        check_windows_component(component)
+        prefix /= component
+        attributes = windows_attributes(prefix)
+        if attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise AuditError("source root crosses a reparse point; audit incomplete")
+        if not attributes & stat.FILE_ATTRIBUTE_DIRECTORY:
+            raise AuditError("source root is not a directory; audit incomplete")
+
+
+def checked_root(root):
+    try:
+        if os.name == "nt" and (
+            ".." in root.parts or (root.drive and not root.is_absolute())
+        ):
+            raise AuditError("ambiguous Windows source root; audit incomplete")
+        root = root.absolute()
+        if os.name == "nt":
+            check_windows_root(root)
+        if not stat.S_ISDIR(root.lstat().st_mode):
+            raise AuditError("source root must be a non-link directory; audit incomplete")
+        return root.resolve(strict=True)
+    except (OSError, RuntimeError, ValueError):
+        raise AuditError("source root could not be checked; audit incomplete") from None
+
+
+def entry_kind(info):
+    mode = info.st_mode
+    attributes = getattr(info, "st_file_attributes", 0)
+    tag = getattr(info, "st_reparse_tag", 0)
+    if attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT or tag:
+        if (
+            attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            and tag == WINDOWS_SYMLINK_TAG
+            and stat.S_ISLNK(mode)
+        ):
+            return "symlink"
+        raise AuditError("unsupported reparse point; audit incomplete")
+    if stat.S_ISLNK(mode):
+        if os.name == "nt":
+            raise AuditError("unverified Windows symbolic link; audit incomplete")
+        return "symlink"
+    if stat.S_ISDIR(mode):
+        return "directory"
+    if stat.S_ISREG(mode):
+        return "file"
+    raise AuditError("unsupported tree entry; audit incomplete")
+
+
 def iter_entries(root, patterns):
-    """Yield regular files and symlinks without following symlinked directories."""
-    root = root.resolve()
-    for current, directories, filenames in os.walk(str(root), followlinks=False):
-        current_path = Path(current)
-        directories.sort()
-        filenames.sort()
+    """Walk a checked, quiescent root; symlinks are records, never directories."""
+    pending = [root]
+    while pending:
+        current = pending.pop()
+        try:
+            with os.scandir(current) as entries:
+                ordered = sorted(entries, key=lambda entry: entry.name)
+        except OSError:
+            raise AuditError("directory traversal failed; audit incomplete") from None
 
-        retained_directories = []
-        symlink_directories = []
-        for name in directories:
-            path = current_path / name
-            relative = relative_posix(root, path)
-            if excluded(relative, patterns):
+        directories = []
+        for entry in ordered:
+            path = current / entry.name
+            if excluded(relative_posix(root, path), patterns):
                 continue
-            if path.is_symlink():
-                symlink_directories.append(path)
+            if os.name == "nt":
+                check_windows_component(entry.name)
+            try:
+                # Windows DirEntry uses the enumeration's no-follow metadata,
+                # including reparse tags, unlike a fresh path-based lstat.
+                info = entry.stat(follow_symlinks=False)
+            except OSError:
+                raise AuditError("entry metadata unavailable; audit incomplete") from None
+            kind = entry_kind(info)
+            if kind == "directory":
+                directories.append(path)
             else:
-                retained_directories.append(name)
-        directories[:] = retained_directories
-
-        for path in symlink_directories:
-            yield "symlink", path
-
-        for name in filenames:
-            path = current_path / name
-            relative = relative_posix(root, path)
-            if excluded(relative, patterns):
-                continue
-            if path.is_symlink():
-                yield "symlink", path
-            elif path.is_file():
-                yield "file", path
+                yield kind, path, info
+        pending.extend(reversed(directories))
 
 
 def sha256_file(path):
@@ -148,9 +222,12 @@ def sha256_file(path):
 
 
 def sensitive_findings(root, patterns):
+    return _sensitive_findings(checked_root(root), patterns)
+
+
+def _sensitive_findings(root, patterns):
     findings = []
-    root = root.resolve()
-    for entry_type, path in iter_entries(root, patterns):
+    for entry_type, path, info in iter_entries(root, patterns):
         relative = relative_posix(root, path)
         lower_parts = [part.lower() for part in PurePosixPath(relative).parts]
         basename = path.name.lower()
@@ -168,13 +245,12 @@ def sensitive_findings(root, patterns):
             continue
         if path.suffix.lower() not in TEXT_SCAN_EXTENSIONS:
             continue
+        if info.st_size > MAX_TEXT_SCAN_BYTES:
+            continue
         try:
-            if path.stat().st_size > MAX_TEXT_SCAN_BYTES:
-                continue
             content = path.read_bytes()
         except OSError:
-            findings.append({"path": relative, "rule": "unreadable-sensitive-scan"})
-            continue
+            raise AuditError("required file could not be read; audit incomplete") from None
         for rule_name, pattern in CONTENT_RULES:
             if pattern.search(content):
                 findings.append({"path": relative, "rule": rule_name})
@@ -183,9 +259,9 @@ def sensitive_findings(root, patterns):
 
 
 def manifest_records(root, patterns):
-    root = root.resolve()
+    """Collect records under a root returned by checked_root."""
     records = []
-    for entry_type, path in iter_entries(root, patterns):
+    for entry_type, path, info in iter_entries(root, patterns):
         relative = relative_posix(root, path)
         if entry_type == "symlink":
             records.append(
@@ -201,7 +277,7 @@ def manifest_records(root, patterns):
                     "path": relative,
                     "record_type": "file",
                     "sha256": sha256_file(path),
-                    "size": path.stat().st_size,
+                    "size": info.st_size,
                 }
             )
     records.sort(key=lambda item: item["path"])
@@ -209,14 +285,14 @@ def manifest_records(root, patterns):
 
 
 def write_manifest(root, output, patterns):
-    root = root.resolve()
-    output = output.resolve()
-    if not root.is_dir():
-        raise AuditError("root is not a directory: {}".format(root))
+    root = checked_root(root)
+    if output.is_symlink():
+        raise AuditError("manifest output must not be a symlink")
+    output = output.parent.resolve() / output.name
     if inside(output, root):
         raise AuditError("manifest output must be outside the tree being sealed")
 
-    findings = sensitive_findings(root, patterns)
+    findings = _sensitive_findings(root, patterns)
     if findings:
         raise AuditError(
             "sensitive-data scan found {} path(s); run scan-sensitive for rules".format(
@@ -268,9 +344,13 @@ def safe_manifest_relative(value):
 
 def load_manifest(path):
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
-    except OSError as exc:
-        raise AuditError("manifest could not be read: {}".format(exc))
+        # Only LF delimits JSONL records. Unicode separators can occur in paths.
+        with path.open(encoding="utf-8", newline="\n") as handle:
+            lines = handle.readlines()
+    except UnicodeDecodeError:
+        raise AuditError("manifest is not valid UTF-8") from None
+    except OSError:
+        raise AuditError("manifest could not be read; audit incomplete") from None
     if not lines:
         raise AuditError("manifest is empty")
     try:
@@ -310,14 +390,12 @@ def load_manifest(path):
 
 
 def verify_manifest(root, manifest):
-    root = root.resolve()
-    if not root.is_dir():
-        raise AuditError("root is not a directory: {}".format(root))
+    root = checked_root(root)
     patterns, records = load_manifest(manifest)
     expected = {record["path"]: record for record in records}
     observed = {
-        relative_posix(root, path): (entry_type, path)
-        for entry_type, path in iter_entries(root, patterns)
+        relative_posix(root, path): (entry_type, path, info)
+        for entry_type, path, info in iter_entries(root, patterns)
     }
 
     missing = sorted(set(expected) - set(observed))
@@ -325,7 +403,7 @@ def verify_manifest(root, manifest):
     mismatches = []
     for relative in sorted(set(expected) & set(observed)):
         record = expected[relative]
-        entry_type, path = observed[relative]
+        entry_type, path, info = observed[relative]
         if record["record_type"] != entry_type:
             mismatches.append({"path": relative, "reason": "type"})
             continue
@@ -333,12 +411,11 @@ def verify_manifest(root, manifest):
             if os.readlink(str(path)) != record.get("target"):
                 mismatches.append({"path": relative, "reason": "symlink-target"})
             continue
-        try:
-            expected_size = int(record.get("size"))
-        except (TypeError, ValueError):
+        expected_size = record.get("size")
+        if type(expected_size) is not int or expected_size < 0:
             mismatches.append({"path": relative, "reason": "invalid-size"})
             continue
-        if path.stat().st_size != expected_size:
+        if info.st_size != expected_size:
             mismatches.append({"path": relative, "reason": "size"})
             continue
         if sha256_file(path) != record.get("sha256"):
@@ -376,17 +453,25 @@ def sqlite_report(path):
         raise AuditError("SQLite check failed for {}: {}".format(path, exc))
     after = {str(item): item.exists() for item in sidecars}
     created_sidecars = [item for item in after if after[item] and not before[item]]
-    wal_present = Path(str(path) + "-wal").exists()
+    # An immutable connection reads only the main database. A WAL seen at
+    # either boundary means this check cannot certify a complete snapshot.
+    wal = str(path) + "-wal"
+    wal_present = before[wal] or after[wal]
     return {
         "created_sidecars": created_sidecars,
         "foreign_key_violations": foreign_key_violations,
-        "ok": quick_check == ["ok"] and foreign_key_violations == 0 and not created_sidecars,
+        "ok": (
+            quick_check == ["ok"]
+            and foreign_key_violations == 0
+            and not created_sidecars
+            and not wal_present
+        ),
         "path": str(path),
         "quick_check": quick_check,
         "table_count": table_count,
         "wal_present": wal_present,
         "warning": (
-            "A WAL sidecar exists; verify a consistent disposable backup to include WAL data."
+            "WAL detected. Verify a consistent disposable backup containing the committed WAL data."
             if wal_present
             else None
         ),
@@ -398,10 +483,8 @@ def combined_excludes(values):
 
 
 def command_scan_sensitive(args):
-    root = args.root.resolve()
-    if not root.is_dir():
-        raise AuditError("root is not a directory: {}".format(root))
-    findings = sensitive_findings(root, combined_excludes(args.exclude))
+    root = checked_root(args.root)
+    findings = _sensitive_findings(root, combined_excludes(args.exclude))
     json_print({"findings": findings, "ok": not findings, "root": str(root)})
     return 0 if not findings else 1
 
@@ -469,8 +552,16 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         return args.handler(args)
-    except (AuditError, OSError) as exc:
+    except AuditError as exc:
         json_print({"error": str(exc), "ok": False})
+        return 1
+    except (OSError, UnicodeError) as exc:
+        if args.command in ("scan-sensitive", "hash-tree", "verify-manifest"):
+            json_print(
+                {"error": "required file operation failed; audit incomplete", "ok": False}
+            )
+        else:
+            json_print({"error": str(exc), "ok": False})
         return 1
 
 
