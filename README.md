@@ -1,4 +1,19 @@
-# Reusable Agent Skills
+<div align="center">
+  <h1>Reusable Agent Skills</h1>
+  <p><strong>Choose a workflow, inspect its instructions and try it on a small example.</strong></p>
+  <p>16 workflows · Markdown instructions · Optional local installation</p>
+  <p><a href="#quick-start">Quick start</a> · <a href="#skills">Skills</a> · <a href="#choose-and-verify-a-workflow">Choose and verify a workflow</a> · <a href="#download-install-and-sync">Download, install, and sync</a> · <a href="#privacy-and-permissions">Privacy and permissions</a> · <a href="#license">License</a></p>
+</div>
+
+## Quick start
+
+| If you want to… | Read first | Try it without changing anything |
+| --- | --- | --- |
+| Plan a project with multiple owners | [Task Director](skills/task-director/SKILL.md) | Supply a fictional project and ask for an ownership map and stop conditions. |
+| Hand off a task | [Prompt Drafting](skills/prompt-drafting/SKILL.md) | Ask for a short assignment with acceptance criteria and no execution. |
+| Review repository documentation | [GitHub Portfolio Audit](skills/github-portfolio-audit/SKILL.md) | Request a read-only inventory and ask which claims need direct file checks. |
+
+Compare the proposed output with the instructions in the selected folder. For local use, keep the notice and license with each workflow and review the [installation guide](docs/INSTALL.md) before enabling updates.
 
 A collection of 16 reusable workflows for project direction, prompt drafting, GitHub governance, native app testing, course study and archiving, tryout operations, marketplace drafts, support cases, music metadata, student opportunities, and local Codex recovery. Each skill is a folder you can read on GitHub, download, or install in a compatible agent environment.
 
