@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="docs/branding/concepts/a.png" width="112" height="112" alt="Reusable Agent Skills · Follow through">
   <h1>Reusable Agent Skills</h1>
   <p><strong>Choose a workflow, inspect its instructions and try it on a small example.</strong></p>
   <p>16 workflows · Markdown instructions · Optional local installation</p>
